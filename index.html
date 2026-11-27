@@ -214,10 +214,18 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Scanner Kamera Perangkat</h2>
-              <p class="text-xs text-slate-500">Pindai dokumen dari kamera langsung, galeri foto, atau dokumen contoh, lalu optimalkan menjadi PDF tajam.</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Scanner Kamera Perangkat</h2>
+                <span id="scanResBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">800 &times; 600 px</span>
+              </div>
+              <p class="text-xs text-slate-500">Buka kamera bawaan perangkat untuk resolusi HD maksimal (HDR &amp; Autofokus), atau gunakan kamera live 4K/FullHD langsung di aplikasi.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <label for="nativeCameraInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>Kamera Perangkat (HD Maks)</span>
+              </label>
+              <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
               <button id="btnStartCamera" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
                 <i data-lucide="video" class="w-3.5 h-3.5"></i>
                 <span>Aktifkan Kamera</span>
@@ -230,11 +238,30 @@
                 <i data-lucide="image" class="w-3.5 h-3.5"></i>
                 <span>Ambil Foto/File</span>
               </label>
-              <input id="scanImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              <input id="scanImageInput" type="file" accept="image/*" class="hidden" />
               <button id="btnDemoScan" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                 <span>Scan Contoh</span>
               </button>
+            </div>
+          </div>
+
+          <!-- Live Hardware Camera Controls (Lens, Flash/Torch, Zoom, Auto-OCR) -->
+          <div id="cameraHardwareBar" class="hidden flex flex-wrap items-center gap-3 mb-3 bg-slate-900 text-white rounded-xl px-3.5 py-2.5 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="liveCamInfo" class="font-semibold text-emerald-300">Live Kamera HD</span>
+            </div>
+            <select id="cameraDeviceSelect" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-100 max-w-[200px]">
+              <option value="">Lensa Otomatis</option>
+            </select>
+            <button id="btnToggleTorch" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-semibold transition">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span id="torchLabel">Flash: Mati</span>
+            </button>
+            <div id="camZoomWrap" class="hidden flex items-center gap-2 ml-auto">
+              <span class="text-[11px] text-slate-300">Zoom: <b id="valCamZoom">1.0x</b></span>
+              <input id="rangeCamZoom" type="range" min="1" max="4" step="0.1" value="1" class="w-24 accent-emerald-400" />
             </div>
           </div>
 
@@ -248,7 +275,7 @@
                 <div id="cameraPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-300 p-4 text-center">
                   <i data-lucide="camera" class="w-10 h-10 mb-2 text-indigo-400"></i>
                   <p class="text-sm font-semibold">Kamera belum aktif</p>
-                  <p class="text-xs text-slate-400 mt-1">Klik "Aktifkan Kamera", unggah foto, atau gunakan "Scan Contoh".</p>
+                  <p class="text-xs text-slate-400 mt-1">Klik "Kamera Perangkat (HD Maks)" atau "Aktifkan Kamera".</p>
                 </div>
               </div>
 
@@ -268,10 +295,16 @@
                     <span>Tambah ke Halaman PDF</span>
                   </button>
                 </div>
-                <button id="btnSendScanToOCR" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
-                  <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
-                  <span>OCR Gambar Ini</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                    <input id="autoOcrAfterCapture" type="checkbox" class="accent-indigo-600 rounded" />
+                    <span>Auto-OCR</span>
+                  </label>
+                  <button id="btnSendScanToOCR" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                    <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
+                    <span>OCR Gambar Ini</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1494,29 +1527,102 @@
         ctx.restore();
       }
 
-      async function startCamera() {
+      function updateScanResBadge(w, h, tag) {
+        const badge = $('scanResBadge');
+        if (badge && w && h) {
+          badge.textContent = w + ' \u00d7 ' + h + ' px' + (tag ? ' • ' + tag : '');
+        }
+      }
+
+      async function populateCameraDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter(function (d) { return d.kind === 'videoinput'; });
+          const sel = $('cameraDeviceSelect');
+          if (!cams.length) return;
+          const prev = sel.value;
+          sel.innerHTML = '<option value="">Lensa Otomatis (Terbaik)</option>' + cams.map(function (c, idx) {
+            return '<option value="' + escapeHtml(c.deviceId) + '">' + escapeHtml(c.label || ('Kamera ' + (idx + 1))) + '</option>';
+          }).join('');
+          if (prev) sel.value = prev;
+        } catch (e) {}
+      }
+
+      async function startCamera(explicitDeviceId) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Kamera tidak didukung di browser ini. Gunakan tombol Ambil Foto/File.', 'warn');
+          showToast('Kamera live tidak didukung. Membuka Kamera Perangkat (HD Maksimal)...', 'info');
+          $('nativeCameraInput').click();
           return;
         }
         stopCamera();
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.camera.facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
-            audio: false
-          });
-          state.camera.stream = stream;
-          const video = $('cameraVideo');
-          video.srcObject = stream;
-          video.classList.remove('hidden');
-          $('cameraGuide').classList.remove('hidden');
-          $('scanPreviewCanvas').classList.add('hidden');
-          $('cameraPlaceholder').classList.add('hidden');
-          $('btnStopCamera').classList.remove('hidden');
-          showToast('Kamera perangkat aktif. Arahkan ke dokumen lalu tekan Jepret.', 'success');
-        } catch (err) {
-          showToast('Izin kamera ditolak atau kamera tidak tersedia. Gunakan Ambil Foto/File.', 'warn');
+
+        const baseVideo = explicitDeviceId
+          ? { deviceId: { exact: explicitDeviceId } }
+          : { facingMode: { ideal: state.camera.facingMode } };
+
+        // Request maximum resolution (4K -> Full HD -> Default) for crisp OCR & scan quality
+        const constraintProfiles = [
+          Object.assign({}, baseVideo, { width: { ideal: 3840 }, height: { ideal: 2160 }, focusMode: { ideal: 'continuous' } }),
+          Object.assign({}, baseVideo, { width: { ideal: 1920 }, height: { ideal: 1080 } }),
+          baseVideo
+        ];
+
+        let stream = null;
+        for (let i = 0; i < constraintProfiles.length; i++) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: constraintProfiles[i], audio: false });
+            break;
+          } catch (e) {
+            if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break;
+          }
         }
+
+        if (!stream) {
+          showToast('Kamera live tidak tersedia — gunakan tombol "Kamera Perangkat (HD Maks)" untuk membuka kamera bawaan.', 'warn');
+          return;
+        }
+
+        state.camera.stream = stream;
+        state.camera.torchOn = false;
+        const video = $('cameraVideo');
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        $('cameraGuide').classList.remove('hidden');
+        $('scanPreviewCanvas').classList.add('hidden');
+        $('cameraPlaceholder').classList.add('hidden');
+        $('btnStopCamera').classList.remove('hidden');
+        $('cameraHardwareBar').classList.remove('hidden');
+
+        // Inspect hardware capabilities (Flash/Torch, Zoom, Autofocus, Resolution)
+        const track = stream.getVideoTracks()[0];
+        if (track) {
+          const settings = track.getSettings ? track.getSettings() : {};
+          if (settings.width && settings.height) {
+            $('liveCamInfo').textContent = 'Live HD: ' + settings.width + '\u00d7' + settings.height;
+            updateScanResBadge(settings.width, settings.height, 'Live Kamera');
+          }
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          $('btnToggleTorch').classList.toggle('hidden', !caps.torch);
+          $('torchLabel').textContent = 'Flash: Mati';
+          if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+            $('camZoomWrap').classList.remove('hidden');
+            $('rangeCamZoom').min = caps.zoom.min;
+            $('rangeCamZoom').max = Math.min(6, caps.zoom.max);
+            $('rangeCamZoom').step = caps.zoom.step || 0.1;
+            $('rangeCamZoom').value = settings.zoom || caps.zoom.min;
+            $('valCamZoom').textContent = Number($('rangeCamZoom').value).toFixed(1) + 'x';
+          } else {
+            $('camZoomWrap').classList.add('hidden');
+          }
+          // Try enabling continuous autofocus if supported
+          if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0 && track.applyConstraints) {
+            try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+          }
+        }
+
+        populateCameraDevices();
+        showToast('Kamera live HD aktif! Arahkan ke dokumen lalu tekan Jepret.', 'success');
       }
 
       function stopCamera() {
@@ -1524,15 +1630,83 @@
           state.camera.stream.getTracks().forEach(function (t) { t.stop(); });
           state.camera.stream = null;
         }
+        state.camera.torchOn = false;
         $('cameraVideo').classList.add('hidden');
         $('cameraGuide').classList.add('hidden');
         $('scanPreviewCanvas').classList.remove('hidden');
         $('btnStopCamera').classList.add('hidden');
+        $('cameraHardwareBar').classList.add('hidden');
       }
 
-      function captureFromCamera() {
+      async function loadImageFileToScanner(file, sourceTag) {
+        if (!file) return;
+        try {
+          let imgSource = null;
+          if (window.createImageBitmap) {
+            try {
+              imgSource = await window.createImageBitmap(file, { imageOrientation: 'from-image' });
+            } catch (e) { imgSource = null; }
+          }
+          if (!imgSource) {
+            imgSource = await new Promise(function (resolve, reject) {
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () { resolve(img); };
+                img.onerror = reject;
+                img.src = ev.target.result;
+              };
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+          }
+
+          // Preserve high resolution cleanly on canvas (cap at 3200px to keep mobile memory fast & crisp)
+          const w0 = imgSource.naturalWidth || imgSource.width;
+          const h0 = imgSource.naturalHeight || imgSource.height;
+          const maxSide = 3200;
+          const scale = Math.max(w0, h0) > maxSide ? (maxSide / Math.max(w0, h0)) : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(w0 * scale);
+          c.height = Math.round(h0 * scale);
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(imgSource, 0, 0, c.width, c.height);
+
+          stopCamera();
+          state.camera.rawImage = c;
+          state.camera.rotation = 0;
+          renderScanPreview();
+          updateScanResBadge(c.width, c.height, sourceTag || 'HD');
+          showToast('Foto ' + c.width + '\u00d7' + c.height + 'px berhasil dimuat (' + (sourceTag || 'HD') + ')!', 'success');
+
+          if ($('autoOcrAfterCapture') && $('autoOcrAfterCapture').checked) {
+            $('ocrSourceSelect').value = 'scan';
+            switchTab('ocr');
+            await syncOcrPreview();
+            $('btnRunOCR').click();
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal memuat gambar dari kamera perangkat.', 'error');
+        }
+      }
+
+      async function captureFromCamera() {
         const video = $('cameraVideo');
         if (state.camera.stream && video.videoWidth > 0) {
+          const track = state.camera.stream.getVideoTracks()[0];
+          // Prefer full-sensor hardware still capture (ImageCapture.takePhoto) when available!
+          if (track && window.ImageCapture) {
+            try {
+              const ic = new window.ImageCapture(track);
+              const blob = await ic.takePhoto();
+              await loadImageFileToScanner(blob, 'Sensor HD');
+              return;
+            } catch (e) {}
+          }
+          // Fallback to full-resolution video frame
           const c = document.createElement('canvas');
           c.width = video.videoWidth;
           c.height = video.videoHeight;
@@ -1541,11 +1715,19 @@
           state.camera.rotation = 0;
           stopCamera();
           renderScanPreview();
-          showToast('Dokumen berhasil dijepret! Atur filter atau tambahkan ke antrean PDF.', 'success');
+          updateScanResBadge(c.width, c.height, 'Live HD');
+          showToast('Dokumen dijepret (' + c.width + '\u00d7' + c.height + 'px)!', 'success');
+
+          if ($('autoOcrAfterCapture') && $('autoOcrAfterCapture').checked) {
+            $('ocrSourceSelect').value = 'scan';
+            switchTab('ocr');
+            await syncOcrPreview();
+            $('btnRunOCR').click();
+          }
         } else if (state.camera.rawImage) {
           addCurrentScanToQueue();
         } else {
-          showToast('Aktifkan kamera atau unggah foto terlebih dahulu.', 'warn');
+          showToast('Buka Kamera Perangkat atau Aktifkan Kamera terlebih dahulu.', 'warn');
         }
       }
 
@@ -1555,7 +1737,7 @@
           showToast('Belum ada hasil scan untuk ditambahkan.', 'warn');
           return;
         }
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
         state.camera.queue.push({ id: 'pg_' + Date.now() + Math.random().toString(36).slice(2, 5), dataUrl: dataUrl });
         renderScanQueue();
         showToast('Halaman ditambahkan ke antrean PDF (' + state.camera.queue.length + ' hal).', 'success');
@@ -1580,7 +1762,7 @@
       }
 
       async function buildScanPdf() {
-        const pages = state.camera.queue.length ? state.camera.queue : (state.camera.rawImage ? [{ dataUrl: $('scanPreviewCanvas').toDataURL('image/jpeg', 0.92) }] : []);
+        const pages = state.camera.queue.length ? state.camera.queue : (state.camera.rawImage ? [{ dataUrl: $('scanPreviewCanvas').toDataURL('image/jpeg', 0.94) }] : []);
         if (!pages.length) {
           showToast('Tambahkan minimal 1 halaman scan terlebih dahulu.', 'warn');
           return;
@@ -1613,36 +1795,54 @@
       }
 
       // Scanner Event Listeners
-      $('btnStartCamera').addEventListener('click', startCamera);
+      $('btnStartCamera').addEventListener('click', function () { startCamera(); });
       $('btnStopCamera').addEventListener('click', stopCamera);
       $('btnSwitchCamera').addEventListener('click', function () {
         state.camera.facingMode = state.camera.facingMode === 'environment' ? 'user' : 'environment';
         if (state.camera.stream) startCamera();
         else showToast('Mode kamera diatur ke: ' + (state.camera.facingMode === 'environment' ? 'Belakang' : 'Depan'), 'info');
       });
+      $('cameraDeviceSelect').addEventListener('change', function (e) {
+        if (e.target.value) startCamera(e.target.value);
+      });
+      $('btnToggleTorch').addEventListener('click', async function () {
+        if (!state.camera.stream) return;
+        const track = state.camera.stream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) return;
+        try {
+          state.camera.torchOn = !state.camera.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: state.camera.torchOn }] });
+          $('torchLabel').textContent = state.camera.torchOn ? 'Flash: Nyala' : 'Flash: Mati';
+        } catch (e) {
+          showToast('Lampu kilat tidak didukung pada lensa ini.', 'warn');
+        }
+      });
+      $('rangeCamZoom').addEventListener('input', async function (e) {
+        const z = Number(e.target.value);
+        $('valCamZoom').textContent = z.toFixed(1) + 'x';
+        if (!state.camera.stream) return;
+        const track = state.camera.stream.getVideoTracks()[0];
+        if (track && track.applyConstraints) {
+          try { await track.applyConstraints({ advanced: [{ zoom: z }] }); } catch (err) {}
+        }
+      });
+
       $('btnCaptureFrame').addEventListener('click', captureFromCamera);
       $('btnAddScanToQueue').addEventListener('click', addCurrentScanToQueue);
       $('btnDemoScan').addEventListener('click', function () {
         stopCamera();
         generateDemoScanCanvas();
+        updateScanResBadge(800, 600, 'Contoh');
         showToast('Dokumen scan contoh dimuat.', 'info');
+      });
+      $('nativeCameraInput').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) loadImageFileToScanner(file, 'Kamera Perangkat HD');
+        e.target.value = '';
       });
       $('scanImageInput').addEventListener('change', function (e) {
         const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            stopCamera();
-            state.camera.rawImage = img;
-            state.camera.rotation = 0;
-            renderScanPreview();
-            showToast('Gambar dimuat ke scanner.', 'success');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+        if (file) loadImageFileToScanner(file, 'Galeri/File');
         e.target.value = '';
       });
 
@@ -1678,7 +1878,10 @@
         renderScanQueue();
       });
       $('btnBuildScanPdf').addEventListener('click', buildScanPdf);
-      $('btnSendScanToOCR').addEventListener('click', function () {
+      $('btnSendScanToOCR').addEventListener('click', async function () {
+        if (state.camera.stream && $('cameraVideo').videoWidth > 0) {
+          await captureFromCamera();
+        }
         $('ocrSourceSelect').value = 'scan';
         switchTab('ocr');
         syncOcrPreview();
@@ -1746,6 +1949,8 @@
         $('ocrPdfControls').classList.toggle('hidden', mode !== 'pdf');
         $('ocrUploadControls').classList.toggle('hidden', mode !== 'upload');
         ocrState.showProcessed = false;
+        ocrState.crop = null;
+        $('btnResetOcrCrop').classList.add('hidden');
         $('btnTogglePreprocessView').textContent = 'Lihat Olahan';
 
         if (mode === 'scan' && $('scanPreviewCanvas').width > 0) {
@@ -1754,7 +1959,7 @@
           ocrState.rawCanvas.height = src.height;
           ocrState.rawCanvas.getContext('2d').drawImage(src, 0, 0);
           drawOcrPreviewCanvas();
-          $('ocrPreviewHint').textContent = 'Siap OCR dari scan kamera (seret untuk crop area)';
+          $('ocrPreviewHint').textContent = 'Siap OCR dari scan kamera (' + src.width + 'x' + src.height + 'px)';
         } else if (mode === 'pdf' && state.activePdf.bytes) {
           const pageNum = Number($('ocrPdfPageNum').value) || 1;
           await renderPdfPageToCanvas(state.activePdf.bytes, pageNum, ocrState.rawCanvas, 1650);
@@ -1786,7 +1991,7 @@
           const y = Math.min(ocrState.dragStart.y, cur.y);
           const w = Math.abs(cur.x - ocrState.dragStart.x);
           const h = Math.abs(cur.y - ocrState.dragStart.y);
-          if (w > 0.03 && h > 0.03) {
+          if (w > 0.05 && h > 0.05) {
             ocrState.crop = { x: x, y: y, w: w, h: h };
             $('btnResetOcrCrop').classList.remove('hidden');
             drawOcrPreviewCanvas();
@@ -1806,7 +2011,7 @@
         if (!ocrState.rawCanvas.width) return;
         if (!ocrState.showProcessed) {
           const mode = $('ocrPreprocessSelect').value;
-          buildPreprocessedOcrCanvas(mode === 'auto' ? 'otsu' : mode);
+          buildPreprocessedOcrCanvas(mode === 'auto' ? 'adaptive' : mode, true);
           ocrState.showProcessed = true;
           $('btnTogglePreprocessView').textContent = 'Lihat Asli';
         } else {
@@ -1816,13 +2021,12 @@
         drawOcrPreviewCanvas();
       });
 
-      // Non-Text Graphic, Logo, Border & Inverted Header Isolation
+      // Safe Non-Text Graphic/Logo Isolation (strictly ignores camera shadows & large paper areas)
       function isolateLogosAndInvertedHeaders(grayArr, outW, outH, threshold, maskLogos) {
         ocrState.detectedGraphics = [];
         if (!maskLogos) return grayArr;
 
-        // Downsampled grid analysis (16px cells) to detect solid dark blocks, logos, photos, & thick borders fast
-        const cell = Math.max(10, Math.round(Math.min(outW, outH) / 90));
+        const cell = Math.max(12, Math.round(Math.min(outW, outH) / 70));
         const cols = Math.ceil(outW / cell);
         const rows = Math.ceil(outH / cell);
         const darkGrid = new Float32Array(cols * rows);
@@ -1837,8 +2041,8 @@
               const row = y * outW;
               for (let x = x0; x < x1; x++) {
                 const v = grayArr[row + x];
-                if (v < threshold) dark++;
-                if (x + 1 < x1 && Math.abs(v - grayArr[row + x + 1]) > 55) edges++;
+                if (v < Math.min(95, threshold)) dark++;
+                if (x + 1 < x1 && Math.abs(v - grayArr[row + x + 1]) > 50) edges++;
                 cnt++;
               }
             }
@@ -1847,14 +2051,14 @@
           }
         }
 
-        // Flood-fill connected high-density dark blocks (logos, stamps, photos, or dark banners)
         const visited = new Uint8Array(cols * rows);
         const result = new Uint8ClampedArray(grayArr);
+        const totalCells = cols * rows;
 
         for (let gy = 0; gy < rows; gy++) {
           for (let gx = 0; gx < cols; gx++) {
             const startIdx = gy * cols + gx;
-            if (visited[startIdx] || darkGrid[startIdx] < 0.62) continue;
+            if (visited[startIdx] || darkGrid[startIdx] < 0.78) continue;
 
             const stack = [startIdx];
             visited[startIdx] = 1;
@@ -1871,14 +2075,12 @@
               if (cy < minY) minY = cy;
               if (cy > maxY) maxY = cy;
 
-              const neighbors = [
-                [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]
-              ];
+              const neighbors = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
               for (let n = 0; n < neighbors.length; n++) {
                 const nx = neighbors[n][0], ny = neighbors[n][1];
                 if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
                   const ni = ny * cols + nx;
-                  if (!visited[ni] && darkGrid[ni] >= 0.55) {
+                  if (!visited[ni] && darkGrid[ni] >= 0.70) {
                     visited[ni] = 1;
                     stack.push(ni);
                   }
@@ -1886,27 +2088,25 @@
               }
             }
 
+            // Never mask huge shadowed regions (> 22% of entire frame) or tiny text strokes (< 10 cells)
+            if (cellCount < 10 || cellCount > totalCells * 0.22) continue;
+
             const bx = minX * cell;
             const by = minY * cell;
             const bw = Math.min(outW - bx, (maxX - minX + 1) * cell);
             const bh = Math.min(outH - by, (maxY - minY + 1) * cell);
             const avgEdge = edgeSum / Math.max(1, cellCount);
 
-            // Ignore tiny blobs (normal bold characters)
-            if (cellCount < 8) continue;
-
-            const isWideBanner = bw > outW * 0.35 && bh < outH * 0.25 && avgEdge > 0.035;
+            const isWideBanner = bw > outW * 0.35 && bh < outH * 0.22 && avgEdge > 0.03;
             if (isWideBanner) {
-              // Dark banner with light text inside (like invoice header): invert region so OCR reads white text cleanly!
               for (let y = by; y < by + bh; y++) {
                 const row = y * outW;
                 for (let x = bx; x < bx + bw; x++) {
                   result[row + x] = 255 - result[row + x];
                 }
               }
-              ocrState.detectedGraphics.push({ x: bx, y: by, w: bw, h: bh, kind: 'Header Terbalik (Dioptimalkan)' });
-            } else if (bw > cell * 2.5 && bh > cell * 2.5) {
-              // Solid logo, stamp, QR, or photo region -> mask to white so OCR never outputs gibberish symbols
+              ocrState.detectedGraphics.push({ x: bx, y: by, w: bw, h: bh, kind: 'Header Gelap (Dioptimalkan)' });
+            } else if (bw > cell * 2.5 && bh > cell * 2.5 && avgEdge < 0.14) {
               for (let y = by; y < by + bh; y++) {
                 const row = y * outW;
                 for (let x = bx; x < bx + bw; x++) {
@@ -1917,40 +2117,28 @@
             }
           }
         }
-
-        // Remove thin long horizontal/vertical frame lines (> 65% width/height) that produce stray "|" or "_"
-        for (let y = 2; y < outH - 2; y++) {
-          let run = 0;
-          const row = y * outW;
-          for (let x = 0; x < outW; x++) {
-            if (result[row + x] < threshold) run++;
-            else {
-              if (run > outW * 0.55) {
-                for (let k = x - run; k < x; k++) result[row + k] = 255;
-              }
-              run = 0;
-            }
-          }
-          if (run > outW * 0.55) {
-            for (let k = outW - run; k < outW; k++) result[row + k] = 255;
-          }
-        }
-
         return result;
       }
 
-      // High-Accuracy Image Pre-Processing (Upscale 2x + Quiet Border + Contrast + Sharpen + Logo Mask + Otsu/Adaptive)
-      function buildPreprocessedOcrCanvas(mode) {
+      // Camera-Safe High-Accuracy Pre-Processing (Smart Scale 1200-1800px + Quiet Border + Adaptive/Gray/Otsu)
+      function buildPreprocessedOcrCanvas(mode, allowLogoMask) {
         const src = ocrState.rawCanvas;
         const sx = ocrState.crop ? Math.round(ocrState.crop.x * src.width) : 0;
         const sy = ocrState.crop ? Math.round(ocrState.crop.y * src.height) : 0;
-        const sw = ocrState.crop ? Math.max(10, Math.round(ocrState.crop.w * src.width)) : src.width;
-        const sh = ocrState.crop ? Math.max(10, Math.round(ocrState.crop.h * src.height)) : src.height;
+        const sw = ocrState.crop ? Math.max(16, Math.round(ocrState.crop.w * src.width)) : src.width;
+        const sh = ocrState.crop ? Math.max(16, Math.round(ocrState.crop.h * src.height)) : src.height;
 
-        const scale = sw < 1000 ? Math.min(2.6, 1900 / sw) : (sw < 1500 ? 1.5 : 1.0);
-        const pad = 28;
-        const outW = Math.round(sw * scale) + pad * 2;
-        const outH = Math.round(sh * scale) + pad * 2;
+        // Smart scaling: upscale small images to ~1600px, downscale huge 4000px phone photos to ~1800px max
+        const maxDim = Math.max(sw, sh);
+        let scale = 1.0;
+        if (maxDim < 1100) scale = Math.min(2.2, 1600 / maxDim);
+        else if (maxDim > 1900) scale = 1800 / maxDim;
+
+        const pad = 24;
+        const drawW = Math.max(16, Math.round(sw * scale));
+        const drawH = Math.max(16, Math.round(sh * scale));
+        const outW = drawW + pad * 2;
+        const outH = drawH + pad * 2;
 
         const out = ocrState.processedCanvas;
         out.width = outW;
@@ -1960,7 +2148,7 @@
         ctx.fillRect(0, 0, outW, outH);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(src, sx, sy, sw, sh, pad, pad, Math.round(sw * scale), Math.round(sh * scale));
+        ctx.drawImage(src, sx, sy, sw, sh, pad, pad, drawW, drawH);
 
         if (mode === 'none') {
           ocrState.detectedGraphics = [];
@@ -1971,28 +2159,39 @@
         const d = imgData.data;
         const total = outW * outH;
         const gray = new Uint8ClampedArray(total);
+        const hist = new Uint32Array(256);
 
-        let minVal = 255, maxVal = 0;
         for (let i = 0, p = 0; i < d.length; i += 4, p++) {
           const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
           gray[p] = g;
-          if (g < minVal) minVal = g;
-          if (g > maxVal) maxVal = g;
+          hist[g]++;
         }
 
-        const range = Math.max(1, maxVal - minVal);
+        // Percentile contrast stretch (2%..98%) so hot pixels or dark camera edges don't ruin normalization
+        let lowCut = 0, highCut = 255, acc = 0;
+        const pLow = total * 0.02, pHigh = total * 0.98;
+        for (let t = 0; t < 256; t++) {
+          acc += hist[t];
+          if (acc >= pLow) { lowCut = t; break; }
+        }
+        acc = 0;
+        for (let t = 0; t < 256; t++) {
+          acc += hist[t];
+          if (acc >= pHigh) { highCut = t; break; }
+        }
+        const range = Math.max(16, highCut - lowCut);
         const stretched = new Uint8ClampedArray(total);
         const hist2 = new Uint32Array(256);
         for (let p = 0; p < total; p++) {
-          const v = Math.max(0, Math.min(255, Math.round(((gray[p] - minVal) * 255) / range)));
+          const v = Math.max(0, Math.min(255, Math.round(((gray[p] - lowCut) * 255) / range)));
           stretched[p] = v;
           hist2[v]++;
         }
 
-        // Otsu threshold estimate for logo/graphic isolation
+        // Otsu threshold estimate
         let sumAll = 0;
         for (let t = 0; t < 256; t++) sumAll += t * hist2[t];
-        let sumB = 0, wB = 0, maxVar = 0, threshold = 140;
+        let sumB = 0, wB = 0, maxVar = 0, threshold = 135;
         for (let t = 0; t < 256; t++) {
           wB += hist2[t];
           if (wB === 0) continue;
@@ -2008,16 +2207,17 @@
           }
         }
 
-        const maskLogos = $('ocrMaskLogoCheck') ? $('ocrMaskLogoCheck').checked : true;
+        const maskLogos = allowLogoMask && $('ocrMaskLogoCheck') && $('ocrMaskLogoCheck').checked;
         const cleanedGray = isolateLogosAndInvertedHeaders(stretched, outW, outH, threshold, maskLogos);
 
-        // 3x3 sharpening kernel
+        // Mild sharpening (preserves thin strokes on camera photos without adding pixel noise)
         const sharp = new Uint8ClampedArray(cleanedGray);
         for (let y = 1; y < outH - 1; y++) {
           const row = y * outW;
           for (let x = 1; x < outW - 1; x++) {
             const idx = row + x;
-            const val = 5 * cleanedGray[idx] - cleanedGray[idx - 1] - cleanedGray[idx + 1] - cleanedGray[idx - outW] - cleanedGray[idx + outW];
+            const blur = (cleanedGray[idx - 1] + cleanedGray[idx + 1] + cleanedGray[idx - outW] + cleanedGray[idx + outW]) * 0.25;
+            const val = Math.round(cleanedGray[idx] + 0.65 * (cleanedGray[idx] - blur));
             sharp[idx] = val < 0 ? 0 : (val > 255 ? 255 : val);
           }
         }
@@ -2033,6 +2233,7 @@
         }
 
         if (mode === 'adaptive') {
+          // Fast Integral Image Adaptive Thresholding (gold standard for camera scans with shadows!)
           const integral = new Float64Array((outW + 1) * (outH + 1));
           const stride = outW + 1;
           for (let y = 0; y < outH; y++) {
@@ -2042,8 +2243,8 @@
               integral[(y + 1) * stride + (x + 1)] = integral[y * stride + (x + 1)] + rowSum;
             }
           }
-          const radius = Math.max(12, Math.round(Math.min(outW, outH) / 48));
-          const C = 11;
+          const radius = Math.max(14, Math.round(Math.min(outW, outH) / 42));
+          const C = 10;
           for (let y = 0; y < outH; y++) {
             const y1 = Math.max(0, y - radius);
             const y2 = Math.min(outH - 1, y + radius);
@@ -2064,14 +2265,9 @@
           return out;
         }
 
-        let darkCount = 0;
-        for (let p = 0; p < total; p++) { if (sharp[p] < threshold) darkCount++; }
-        const isInverted = (darkCount / total) > 0.65;
-
+        // Otsu B&W
         for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-          let isInk = sharp[p] < threshold;
-          if (isInverted) isInk = !isInk;
-          const v = isInk ? 0 : 255;
+          const v = sharp[p] < threshold ? 0 : 255;
           d[i] = d[i + 1] = d[i + 2] = v;
           d[i + 3] = 255;
         }
@@ -2117,7 +2313,6 @@
         let txt = raw.replace(/\r\n/g, '\n');
 
         if (autoClean) {
-          // Strip stray border/logo gibberish symbols
           txt = txt
             .replace(/[|~`^¤§©®™]+/g, ' ')
             .replace(/[ \t]+\n/g, '\n')
@@ -2125,17 +2320,14 @@
             .replace(/(\w)-\n(\w)/g, '$1$2')
             .replace(/\bRp\s*\.?\s*(\d)/g, 'Rp $1');
 
-          // Context-aware Letter vs Number disambiguation per token
           txt = txt.split('\n').map(function (line) {
             return line.split(/\s+/).map(function (tok) {
               if (!tok) return tok;
-              // Numeric-dominant token (e.g. 5O0.000, 2O26, 1l0) -> convert embedded O/l/I to 0/1
               const digits = (tok.match(/\d/g) || []).length;
               const letters = (tok.match(/[A-Za-z]/g) || []).length;
               if (digits >= 2 && letters <= 2 && !/^[A-Za-z]{2,}/.test(tok)) {
                 return tok.replace(/[Oo]/g, '0').replace(/[Il]/g, '1');
               }
-              // Pure alphabetic word with accidental 0 or 1 inside (e.g. D0kumen, H1dayat)
               if (letters >= 3 && digits === 1 && /^[A-Za-z01]+$/.test(tok)) {
                 return tok.replace(/0/g, 'o').replace(/1/g, 'i');
               }
@@ -2144,7 +2336,6 @@
           }).join('\n');
         }
 
-        // Apply Character-Type Specialization Filter
         if (charMode === 'letters') {
           txt = txt.replace(/[0-9]/g, '').replace(/[^\p{L}\s.,!?;:\n-]/gu, '').replace(/[ \t]{2,}/g, ' ');
         } else if (charMode === 'numbers') {
@@ -2224,24 +2415,34 @@
 
       async function runSingleOcrPass(worker, canvas, psm, charMode, lang) {
         const isLatin = lang === 'ind' || lang === 'eng' || lang === 'ind+eng' || lang === 'deu';
-        let whitelist = '';
-        if (isLatin) {
-          if (charMode === 'numbers') whitelist = '0123456789.,-/:%Rp+ ';
-          else if (charMode === 'letters') whitelist = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?- ';
-        }
-        await worker.setParameters({
+        const params = {
           tessedit_pageseg_mode: String(psm || '3'),
-          preserve_interword_spaces: '1',
-          user_defined_dpi: '300',
-          tessedit_char_whitelist: whitelist
-        });
+          preserve_interword_spaces: '1'
+        };
+        if (isLatin && charMode === 'numbers') {
+          params.tessedit_char_whitelist = '0123456789.,-/:%Rp+ ';
+        } else if (isLatin && charMode === 'letters') {
+          params.tessedit_char_whitelist = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?- ';
+        } else {
+          // Reset whitelist cleanly if previously set
+          params.tessedit_char_whitelist = '';
+        }
+        try { await worker.setParameters(params); } catch (e) {}
+
         const res = await worker.recognize(canvas.toDataURL('image/png'));
         const text = (res.data.text || '').trim();
-        const conf = Math.round(res.data.confidence || 0);
+        const conf = text.length ? Math.round(res.data.confidence || 0) : 0;
         const words = (res.data.words || []).map(function (w) {
           return { text: (w.text || '').trim(), confidence: Math.round(w.confidence || 0) };
         }).filter(function (w) { return w.text.length > 1; });
         return { text: text, conf: conf, words: words };
+      }
+
+      function scoreOcrResult(r) {
+        if (!r || !r.text) return -1;
+        const validChars = (r.text.match(/[\p{L}\p{N}]/gu) || []).length;
+        if (validChars === 0) return 0;
+        return r.conf + Math.min(25, validChars * 0.25);
       }
 
       function renderLowConfidenceWords(words, passNote) {
@@ -2362,7 +2563,7 @@
         }
 
         $('btnRunOCR').disabled = true;
-        $('ocrStatusLabel').textContent = 'Mengisolasi logo/gambar & menyiapkan OCR LSTM (' + lang + ')...';
+        $('ocrStatusLabel').textContent = 'Memuat model OCR LSTM (' + lang + ')...';
         $('ocrProgressBar').style.width = '8%';
         $('ocrProgressPct').textContent = '8%';
 
@@ -2373,36 +2574,59 @@
             $('ocrProgressPct').textContent = Math.max(10, pct) + '%';
           });
 
-          let best = null;
+          let best = { text: '', conf: 0, words: [] };
           let passLabel = '';
+          let winningMode = 'gray';
 
           if (accMode === 'ultra' && prepMode === 'auto') {
-            $('ocrStatusLabel').textContent = 'Pass 1/2: Memindai Grayscale HD + Isolasi Logo...';
-            const c1 = buildPreprocessedOcrCanvas('gray');
+            // Pass 1: Clean Grayscale HD (safe for camera lighting, never erases shadowed text)
+            $('ocrStatusLabel').textContent = 'Pass 1/3: Memindai Grayscale HD (ramah kamera)...';
+            const c1 = buildPreprocessedOcrCanvas('gray', false);
             const r1 = await runSingleOcrPass(worker, c1, psm, charMode, lang);
             best = r1;
-            passLabel = 'Pass 1 (Grayscale HD: ' + r1.conf + '%)';
+            winningMode = 'gray';
+            passLabel = 'Grayscale HD (' + r1.conf + '%)';
 
-            if (r1.conf < 96) {
-              $('ocrStatusLabel').textContent = 'Pass 2/2: Memindai Otsu B&W Tajam untuk perbandingan...';
-              const c2 = buildPreprocessedOcrCanvas('otsu');
+            // Pass 2: Adaptive Local Thresholding (specifically solves camera shadows & uneven lighting)
+            if (r1.conf < 92 || r1.text.length < 15) {
+              $('ocrStatusLabel').textContent = 'Pass 2/3: Memindai Adaptive Shadow + Isolasi Logo...';
+              const c2 = buildPreprocessedOcrCanvas('adaptive', true);
               const r2 = await runSingleOcrPass(worker, c2, psm, charMode, lang);
-              const score1 = r1.conf + Math.min(8, r1.text.length / 60);
-              const score2 = r2.conf + Math.min(8, r2.text.length / 60);
-              if (score2 > score1) {
+              if (scoreOcrResult(r2) > scoreOcrResult(best)) {
                 best = r2;
-                passLabel = 'Multi-Pass: Otsu B&W dipilih (' + r2.conf + '% vs ' + r1.conf + '%)';
-              } else {
-                buildPreprocessedOcrCanvas('gray');
-                passLabel = 'Multi-Pass: Grayscale HD dipilih (' + r1.conf + '% vs ' + r2.conf + '%)';
+                winningMode = 'adaptive';
+                passLabel = 'Adaptive Shadow (' + r2.conf + '%)';
               }
             }
+
+            // Pass 3: Raw Unmodified Camera Image fallback (guarantees filters never cause 0% output)
+            if (best.conf < 78 || best.text.length < 10) {
+              $('ocrStatusLabel').textContent = 'Pass 3/3: Fallback Gambar Asli Tanpa Filter...';
+              const c3 = buildPreprocessedOcrCanvas('none', false);
+              const r3 = await runSingleOcrPass(worker, c3, '3', charMode, lang);
+              if (scoreOcrResult(r3) > scoreOcrResult(best)) {
+                best = r3;
+                winningMode = 'none';
+                passLabel = 'Gambar Asli (' + r3.conf + '%)';
+              }
+            }
+            buildPreprocessedOcrCanvas(winningMode, winningMode === 'adaptive');
           } else {
             const actualPrep = prepMode === 'auto' ? 'gray' : prepMode;
-            $('ocrStatusLabel').textContent = 'Memindai gambar HD (' + actualPrep + ')...';
-            const c = buildPreprocessedOcrCanvas(actualPrep);
+            $('ocrStatusLabel').textContent = 'Memindai gambar (' + actualPrep + ')...';
+            const c = buildPreprocessedOcrCanvas(actualPrep, actualPrep !== 'none');
             best = await runSingleOcrPass(worker, c, psm, charMode, lang);
-            passLabel = 'Single-Pass (' + actualPrep + ': ' + best.conf + '%)';
+            passLabel = 'Mode ' + actualPrep + ' (' + best.conf + '%)';
+            // Automatic fallback to raw image if chosen filter returned empty
+            if (!best.text) {
+              $('ocrStatusLabel').textContent = 'Mencoba ulang dengan gambar asli tanpa filter...';
+              const cRaw = buildPreprocessedOcrCanvas('none', false);
+              const rRaw = await runSingleOcrPass(worker, cRaw, '3', charMode, lang);
+              if (scoreOcrResult(rRaw) > scoreOcrResult(best)) {
+                best = rRaw;
+                passLabel = 'Fallback Gambar Asli (' + rRaw.conf + '%)';
+              }
+            }
           }
 
           const finalText = disambiguateAndFilterText(best.text, charMode, autoClean);
@@ -2410,14 +2634,20 @@
           updateOcrStats(finalText, best.conf);
           analyzeOcrClassification(finalText);
           renderLowConfidenceWords(best.words, passLabel);
-          $('ocrStatusLabel').textContent = 'OCR Pro selesai! ' + passLabel;
+
+          if (!finalText) {
+            $('ocrStatusLabel').textContent = 'Tidak ada teks terdeteksi — dekatkan kamera, pastikan fokus & cahaya cukup.';
+            showToast('Tidak ada teks terdeteksi di gambar. Pastikan tulisan fokus, tegak, dan cukup terang.', 'warn');
+          } else {
+            $('ocrStatusLabel').textContent = 'OCR selesai! ' + passLabel;
+            showToast('OCR selesai (Akurasi ' + best.conf + '%)! Siap disalin ke clipboard.', 'success');
+          }
           $('ocrProgressBar').style.width = '100%';
           $('ocrProgressPct').textContent = '100%';
-          showToast('OCR Pro selesai (Akurasi ' + best.conf + '%)! Elemen Huruf/Angka/Simbol/Logo terklasifikasi.', 'success');
         } catch (err) {
           console.error(err);
           $('ocrStatusLabel').textContent = 'OCR gagal — periksa koneksi internet untuk memuat model bahasa.';
-          showToast('Gagal menjalankan OCR. Cek koneksi atau gunakan Ekstrak Teks Digital.', 'error');
+          showToast('Gagal menjalankan OCR. Cek koneksi internet atau coba ganti bahasa ke "eng"/"ind".', 'error');
         } finally {
           $('btnRunOCR').disabled = false;
         }
